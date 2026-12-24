@@ -1,0 +1,12 @@
+node Shutter_Controller(onOff, isOpen, isClosed: bool; luminosity, time: int) 
+returns (isOn: bool; open, close: bool); 
+
+let
+    isOn = onOff -> if onOff then not pre isOn else pre(isOn);
+    open = isOpen -> if isOn then (if ((time >= 22 or time <= 6) or luminosity > 6) then false else (if (luminosity >= 4 and luminosity <= 6) then pre(open) else true)) else false;
+    close = isClosed -> if isOn then (if ((time >= 22 or time <= 6) or luminosity > 6) then true else (if (luminosity >= 4 and luminosity <= 6) then pre(close) else false)) else false;
+tel 
+
+-- Tout d'abord, nous avons réglé la sortie isOn indiquant si on à actionné le roller shutter. Si c'est le cas, on regarde si l'heure (time) se situe entre 22h et 6h.
+-- On a alors open = true et close = false. Sinon, si la luminosité est dans {4,5,6} alors on ne change pas d'état, les sorties restent les mêmes.
+-- Finalement, si isOn = false, on a activé de nouveau onOff, donc tout est mis a false.

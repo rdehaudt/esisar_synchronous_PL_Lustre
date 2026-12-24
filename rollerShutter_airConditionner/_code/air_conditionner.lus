@@ -1,0 +1,13 @@
+node AC_Controller (onOff: bool; tAmb, tUser: int)
+returns (isOn: bool; tOut: int) ;
+
+var Tgap: int;
+
+let
+   Tgap = 0 -> tUser - pre(tOut);
+   isOn= true -> if onOff then not pre isOn else pre(isOn);
+   tOut= tAmb -> if isOn then pre(tOut) + (Tgap - (Tgap/2)) else pre(tAmb);
+tel
+
+-- Dans cet exercice, on définit une variable intermédiaire, Tgap, qui est égale à l'écart entre la température de commande et la précédente valeur de tOut.
+-- A la première itération, on met onOff à True pour démarrer, puis on fait varier tOut par pas de Tgap/2, afin d'arriver progressivement à tOut = tUser.

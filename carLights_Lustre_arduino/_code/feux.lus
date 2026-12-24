@@ -1,0 +1,108 @@
+include "utiles.lus"
+
+(* Students names : Rémi Dehaudt and Eduardo Dutra Bitencourt)
+
+(*
+	C'est un codage d'automate tres classique :
+   chaque ``etat'' est code par un switch, c.a.d.
+   qu'on definit les cas qui font rentrer dans l'etat (le on)
+   et les cas qui font sortir de l'etat (le off).
+   N.B. il est pratique d'introduire un etat ``tout_eteint''
+   pour faciliter l'ecriture.
+   L'automate est le suivant : (TODO for you !)
+
+*)
+
+(* TODO change the code for feux - V1 *)
+
+node feux(TD, TI, CP : bool) returns (veilleuses, codes, phares : bool);
+var E0, E1, E2, E3, sw0, sw1, sw2: bool;
+let
+  -- Transitions declaration
+  sw0 = switchh(false, TD, not TD);
+  sw1 = switchh(false, TI, not TI);
+  sw2 = switchh(false, CP, not CP);
+  
+  -- State declaration (basically with the previous state and transition)
+  E0 = true  -> (jafter( E0) and not sw0) or (jafter( E1) and sw1);
+  E1 = false -> (jafter( E1) and (not(sw1) and not(sw0)) or (jafter( E0) and sw0) or (jafter( E2) and sw1) or (jafter( E3) and sw1));
+  E2 = false -> (jafter( E2) and (not(sw1) and not(sw2)) or (jafter( E3) and sw2) or (jafter( E1) and sw0));
+  E3 = false -> (jafter( E3) and (not(sw2) and not(sw1)) or (jafter( E2) and sw2));
+
+  -- Outputs declaration (with their corresponding states)
+  veilleuses = false -> E1;
+  codes = false -> E2;
+  phares = false -> E3;
+
+tel
+
+(* Observateur pour le noeud feux *)
+
+node obs(TD, TI, CP : bool) returns (ok : bool);
+
+var veilleuses, codes, phares, veillCode, phareCode, veillPhares : bool; -- The outputs
+--var veillCode, phareCode, veillPhares : bool; -- Testing Variables
+
+let
+  (veilleuses, codes, phares) = feux(TD, TI, CP);
+
+  -- Verifying that we don't activate two commands at the same time 
+  assert(not(TD and TI));
+  assert(not(TD and CP));
+  assert( not(TI and CP));
+
+  -- Verifying that two different lamps aren't both On at the same time
+  veillCode = not (veilleuses and codes);
+  phareCode = not(codes and phares);
+  veillPhares = not(phares and veilleuses);
+
+  ok = veillCode and phareCode and veillPhares;
+
+tel
+
+
+
+
+
+
+
+
+
+
+(* TODO feux2 aussi
+node feux2(TD, TI, CP, AB, LP : bool) returns (veilleuses, codes, phares : bool);
+var E0, E1, E2, E3, E4, E5, sw0, sw1, sw2, sw3, sw4 : bool;
+let
+  -- Transitions declaration
+  sw0 = switchh(false, TD, not TD);
+  sw1 = switchh(false, TI, not TI);
+  sw2 = switchh(false, CP, not CP);
+  -- State declaration (basically with the previous state and transition)
+  E0 = true  -> (jafter( E0) and not sw0) or (jafter( E1) and sw1);
+  E1 = false -> (jafter( E1) and (not(sw1) and not(sw0)) or (jafter( E0) and sw0) or (jafter( E2) and sw1) or (jafter( E3) and sw1));
+  E2 = false -> (jafter( E2) and (not(sw1) and not(sw2)) or (jafter( E3) and sw2) or (jafter( E1) and sw0));
+  E3 = false -> (jafter( E3) and (not(sw2) and not(sw1)) or (jafter( E2) and sw2));
+  E4 = false -> ((jafter(E2) and sw3) or (jafter(E4) and not sw3));
+  E5 = false -> ((jafter(E3) and sw4) or (jafter(E5) and not sw4));
+
+  -- Outputs declaration (with their corresponding states)
+  veilleuses = false -> E1;
+  codes = false -> E2 or E4;
+  phares = false -> E3 or E5;
+
+tel
+*)
+(* And verif node *)
+node veriffeux(TD : bool;
+               TI : bool;
+               CP : bool;
+               LP, AB : bool ) returns ( ok : bool );
+var
+  veilleuses : bool;
+  codes : bool;
+  phares : bool;
+  anti_b : bool;
+  longue_p : bool;
+let
+  ok = true;
+tel
